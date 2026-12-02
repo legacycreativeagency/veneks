@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VENEK'S - Perfil, Encuentros y Ranking</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #faf7f0; margin: 0; color: #2c2620; }
+    header { background: #fff; border-bottom: 2px solid #d4af37; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .marca { font-size: 26px; font-weight: 900; color: #b8860b; text-decoration: none; }
+    .btn-oro { background: #fbf6e6; border: 1px solid #d4af37; color: #9c7514; padding: 7px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; }
+    .btn-dorado { background: linear-gradient(135deg, #d4af37, #aa7c11); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .contenedor { max-width: 840px; margin: 24px auto; padding: 0 16px; }
+    .cabecera-ig { background: #fff; border: 1px solid #e8dcc0; border-radius: 16px; padding: 26px; display: flex; flex-wrap: wrap; gap: 26px; align-items: center; box-shadow: 0 4px 14px rgba(212,175,55,0.08); }
+    .foto-ig { width: 124px; height: 124px; border-radius: 50%; border: 4px solid #d4af37; object-fit: cover; background: #fbf6e6; display: flex; align-items: center; justify-content: center; font-size: 46px; color: #b8860b; font-weight: bold; flex-shrink: 0; }
+    .info-ig { flex: 1; min-width: 240px; }
+    .fila-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .estadisticas { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0; font-size: 15px; }
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 16px 0; border-bottom: 1px solid #e6d598; padding-bottom: 12px; }
+    .grid-ig { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .celda-post { background: #fff; border: 1px solid #e8dcc0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: 180px; }
+    .celda-post img { width: 100%; height: 180px; object-fit: cover; }
+    .celda-texto { padding: 14px; font-size: 14px; }
+    .grid-panas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .tarjeta-pana { background: #fff; border: 1px solid #e8dcc0; border-radius: 12px; padding: 16px; text-align: center; }
+    .fila-ranking { background: #fff; border: 1px solid #e8dcc0; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .top-1 { border: 2px solid #d4af37; background: linear-gradient(90deg, #fffdf5, #fff8dc); }
+    .badge-fotos { background: #fbf6e6; border: 1px solid #d4af37; color: #9c7514; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); justify-content: center; align-items: center; z-index: 50; }
+    .modal-caja { background: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 22px; width: 90%; max-width: 380px; }
+    .modal-caja input, .modal-caja textarea { width: 100%; margin-bottom: 10px; padding: 9px; border: 1px solid #e0d6b8; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+  
+body { background: #ffffff !important; position: relative; overflow-x: hidden; }
+.fondo-ondeante { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.32; }
+.fondo-ondeante svg { width: 115%; height: 115%; margin-left: -7%; margin-top: -5%; animation: ondearBandera 9s ease-in-out infinite alternate; }
+@keyframes ondearBandera {
+  0% { transform: skewY(-2deg) scale(1.02) translateX(0px); }
+  50% { transform: skewY(1.5deg) scale(1.05) translateX(-18px); }
+  100% { transform: skewY(-1.5deg) scale(1.03) translateX(14px); }
+}
+.marca {
+  font-size: 36px !important; font-weight: 900 !important; letter-spacing: 2.5px !important;
+  background: linear-gradient(135deg, #9c6b08 0%, #d4af37 45%, #f5d76e 60%, #aa7c11 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(184, 134, 11, 0.25));
+}
+.cabecera-ig, .celda-post, .tarjeta-pana, .fila-ranking { background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(4px); }
+
+
+@import url("https://googleapis.com");
+body { font-family: "Plus Jakarta Sans", sans-serif !important; background: radial-gradient(circle at top, #18150f 0%, #080808 60%, #000000 100%) !important; color: #f2f2f2 !important; }
+header { background: rgba(12,12,12,0.95) !important; border-bottom: 1px solid rgba(212,175,55,0.6) !important; }
+.marca { font-family: "Cinzel", serif !important; font-size: 34px !important; font-weight: 900 !important; letter-spacing: 3px !important; background: linear-gradient(120deg, #9c6b08 0%, #d4af37 35%, #ffffff 52%, #f5d76e 70%, #aa7c11 100%) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; }
+.cabecera-ig, .celda-post, .tarjeta-pana, .fila-ranking, .modal-caja { background: linear-gradient(160deg, #161616 0%, #0c0c0c 100%) !important; border: 1px solid rgba(212,175,55,0.45) !important; color: #f2f2f2 !important; box-shadow: 0 8px 24px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.18) !important; }
+.top-1 { border: 1.5px solid #ffffff !important; background: linear-gradient(135deg, #241e12 0%, #111111 100%) !important; }
+.btn-oro, .badge-fotos { background: #141414 !important; border: 1px solid rgba(212,175,55,0.6) !important; color: #f3d06b !important; }
+.btn-dorado { background: linear-gradient(135deg, #b8860b 0%, #f3d06b 50%, #9c6b08 100%) !important; color: #080808 !important; font-weight: 800 !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.75) !important; }
+.foto-ig { background: #141414 !important; border-color: #d4af37 !important; box-shadow: 0 0 20px rgba(212,175,55,0.3), inset 0 0 10px rgba(255,255,255,0.2) !important; }
+.modal-caja input, .modal-caja textarea { background: #111 !important; color: #fff !important; border-color: #383020 !important; }
+
+
+body, p, span, div, strong, .info-ig, .estadisticas, .celda-texto,
+.tarjeta-pana p, .tarjeta-pana div, .fila-ranking div, .fila-ranking span,
+#igBio, #igNombre, #igUsuario, .modal-caja input, .modal-caja textarea {
+  color: #ffffff !important;
+  letter-spacing: 0.3px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.14);
+}
+h2, h3 { color: #f3d06b !important; letter-spacing: 0.8px; }
+
+</style>
+</head>
+<body>
+  <header>
+    <a href="muro.html" class="marca">VENEK'S</a>
+    <div style="display:flex; gap:10px;">
+      <a href="muro.html" class="btn-oro">⬅ Volver al Muro</a>
+      <a href="index.html" onclick="localStorage.removeItem('veneks_activo')" class="btn-oro">Salir</a>
+    </div>
+  </header>
+  <main class="contenedor">
+    <section class="cabecera-ig">
+      <div id="igAvatar" class="foto-ig">V</div>
+      <div class="info-ig">
+        <div class="fila-top">
+          <h2 id="igUsuario" style="margin:0; font-size:22px;">@venek</h2>
+          <button class="btn-dorado" onclick="abrirModal()">✏️ Editar Perfil</button>
+        </div>
+        <div class="estadisticas">
+          <span><strong id="statPosts">0</strong> publicaciones</span>
+          <span><strong id="statFotos">0</strong> 📸 fotos</span>
+          <span><strong id="statPanas">0</strong> panas</span>
+        </div>
+        <div id="igNombre" style="font-weight:bold; font-size:16px;">Miembro VENEK</div>
+        <p id="igBio" style="margin:6px 0; font-size:14px; color:#4a4238; white-space:pre-line;">Rodando en el spot 🇻🇪🛹</p>
+        <a id="igWeb" href="#" target="_blank" style="color:#b8860b; font-size:13px; font-weight:bold; text-decoration:none;"></a>
+      </div>
+    </section>
+    <div class="tabs">
+      <button id="tabPosts" class="btn-dorado" onclick="mostrarSeccion('posts')">📸 MI CUADRÍCULA</button>
+      <button id="tabEncuentros" class="btn-oro" onclick="mostrarSeccion('encuentros')">🤝 ENCUENTROS (DIRECTORIO)</button>
+      <button id="tabRanking" class="btn-oro" onclick="mostrarSeccion('ranking')">🏆 RANKING SEMANAL DE FOTOS</button>
+    </div>
+    <section id="secPosts" class="grid-ig"></section>
+    <section id="secEncuentros" class="grid-panas" style="display:none;"></section>
+    <section id="secRanking" style="display:none;"></section>
+  </main>
+  <div class="modal-bg" id="modalIg">
+    <div class="modal-caja">
+      <h3 style="margin-top:0; color:#b8860b;">Personalizar Perfil</h3>
+      <input type="text" id="inNombre" placeholder="Nombre visible">
+      <input type="text" id="inCiudad" placeholder="Ciudad / Spot (ej. Tinaquillo, Cojedes 🇻🇪)">
+      <input type="url" id="inWeb" placeholder="Enlace o red social (opcional)">
+      <textarea id="inBio" rows="3" placeholder="Tu biografía estilo Instagram..."></textarea>
+      <label class="btn-oro" style="display:block; text-align:center; margin-bottom:12px;">📷 Elegir Foto de Perfil <input type="file" id="inFoto" accept="image/*" style="display:none;"></label>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-oro" onclick="document.getElementById('modalIg').style.display='none'">Cancelar</button>
+        <button class="btn-dorado" onclick="guardarIg()">Guardar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let perfil = JSON.parse(localStorage.getItem("veneks_activo")) || { nombre: "Miembro VENEK", usuario: "@venek", bio: "Rodando en el spot 🇻🇪🛹", ciudad: "Venezuela 🇻🇪", web: "", avatar: "" };
+    let posts = JSON.parse(localStorage.getItem("veneks_posts")) || [];
+    let seguidos = JSON.parse(localStorage.getItem("veneks_seguidos")) || [];
+    const miembrosBase = [
+      { nombre: "Valeria Skate", usuario: "@valeskate_ccs", ciudad: "Caracas 🛹", bio: "Rodando en los spots de la capital.", fotosSemanaBase: 4 },
+      { nombre: "Diego Beats", usuario: "@diegobeats_ve", ciudad: "Valencia 🎧", bio: "Productor musical y creador digital.", fotosSemanaBase: 3 },
+      { nombre: "Sofía Arte", usuario: "@sofia_cojedes", ciudad: "Tinaquillo 🎨", bio: "Fotografía urbana y cultura VENEK.", fotosSemanaBase: 2 }
+    ];
+    function inicioSemanaMs() {
+      const hoy = new Date();
+      const dia = hoy.getDay() === 0 ? 6 : hoy.getDay() - 1;
+      const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dia);
+      return lunes.getTime();
+    }
+    function cargarPerfil() {
+      document.getElementById("igUsuario").innerText = perfil.usuario;
+      document.getElementById("igNombre").innerText = perfil.nombre + (perfil.ciudad ? " • " + perfil.ciudad : "");
+      document.getElementById("igBio").innerText = perfil.bio || "";
+      document.getElementById("igWeb").innerText = perfil.web || "";
+      document.getElementById("igWeb").href = perfil.web || "#";
+      document.getElementById("statPanas").innerText = seguidos.length;
+      const av = document.getElementById("igAvatar");
+      av.innerHTML = perfil.avatar ? `<img src="${perfil.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : perfil.nombre.charAt(0).toUpperCase();
+      const misPosts = posts.filter(p => p.autor && p.autor.includes(perfil.usuario));
+      document.getElementById("statPosts").innerText = misPosts.length;
+      document.getElementById("statFotos").innerText = misPosts.filter(p => p.imagen).length;
+      const grid = document.getElementById("secPosts");
+      grid.innerHTML = misPosts.length ? misPosts.map(p => `<div class="celda-post">${p.imagen ? `<img src="${p.imagen}">` : ""}<div class="celda-texto">${p.texto || "Foto compartida"}<div style="margin-top:8px; color:#b8860b; font-weight:bold;">✨ ${p.likes} apoyos</div></div></div>`).join("") : "<p style='color:#8c7a5b;'>Aún no tienes publicaciones propias. ¡Sube fotos en el Muro para entrar al Ranking Semanal!</p>";
+    }
+    function mostrarSeccion(sec) {
+      ["Posts", "Encuentros", "Ranking"].forEach(s => {
+        document.getElementById("sec" + s).style.display = s.toLowerCase() === sec ? (s === "Ranking" ? "block" : "grid") : "none";
+        document.getElementById("tab" + s).className = s.toLowerCase() === sec ? "btn-dorado" : "btn-oro";
+      });
+      if (sec === "encuentros") pintarEncuentros();
+      if (sec === "ranking") pintarRanking();
+    }
+    function pintarEncuentros() {
+      const registradas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [];
+      const todos = [...registradas, ...miembrosBase].filter(u => u.usuario !== perfil.usuario);
+      document.getElementById("secEncuentros").innerHTML = todos.map(u => {
+        const esPana = seguidos.includes(u.usuario);
+        return `<div class="tarjeta-pana"><div style="width:60px;height:60px;border-radius:50%;border:2px solid #d4af37;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b;background:#fbf6e6;font-size:22px;">${u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : u.nombre.charAt(0).toUpperCase()}</div><strong>${u.nombre}</strong><div style="font-size:12px;color:#b8860b;">${u.usuario} • ${u.ciudad || "Venezuela"}</div><p style="font-size:13px;color:#5c5243;">${u.bio || "Miembro activo en VENEK'S"}</p><button class="${esPana ? 'btn-oro' : 'btn-dorado'}" onclick="togglePana('${u.usuario}')">${esPana ? '✅ Conectados' : '+ Conectar'}</button></div>`;
+      }).join("");
+    }
+    function pintarRanking() {
+      const inicioSem = inicioSemanaMs();
+      const registradas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [perfil];
+      const mapa = {};
+      [...registradas, ...miembrosBase].forEach(u => {
+        const fotosReales = posts.filter(p => p.imagen && p.autor && p.autor.includes(u.usuario) && (!p.id || p.id >= inicioSem)).length;
+        mapa[u.usuario] = { nombre: u.nombre, usuario: u.usuario, ciudad: u.ciudad || "Venezuela", fotos: fotosReales + (u.fotosSemanaBase || 0) };
+      });
+      const lista = Object.values(mapa).sort((a, b) => b.fotos - a.fotos);
+      const medallas = ["🥇 #1", "🥈 #2", "🥉 #3"];
+      let html = `<div style="background:#fffdf5;border:1px solid #d4af37;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;"><strong>🏆 Top Fotógrafos de la Semana en VENEK'S:</strong> Cada foto subida al muro suma +1 punto en la tabla global. El contador se reinicia automáticamente cada lunes.</div>`;
+      html += lista.map((item, i) => `<div class="fila-ranking ${i === 0 ? 'top-1' : ''}"><div><strong style="font-size:16px;color:#b8860b;margin-right:10px;">${medallas[i] || '#' + (i + 1)}</strong><strong>${item.nombre}</strong> <span style="font-size:12px;color:#8c7a5b;">(${item.usuario} • ${item.ciudad})</span></div><div class="badge-fotos">📸 ${item.fotos} fotos esta semana</div></div>`).join("");
+      document.getElementById("secRanking").innerHTML = html;
+    }
+    function togglePana(user) {
+      seguidos = seguidos.includes(user) ? seguidos.filter(x => x !== user) : [...seguidos, user];
+      localStorage.setItem("veneks_seguidos", JSON.stringify(seguidos));
+      cargarPerfil(); pintarEncuentros();
+    }
+    function abrirModal() {
+      document.getElementById("inNombre").value = perfil.nombre;
+      document.getElementById("inCiudad").value = perfil.ciudad || "";
+      document.getElementById("inWeb").value = perfil.web || "";
+      document.getElementById("inBio").value = perfil.bio || "";
+      document.getElementById("modalIg").style.display = "flex";
+    }
+    function guardarIg() {
+      perfil.nombre = document.getElementById("inNombre").value.trim() || perfil.nombre;
+      perfil.ciudad = document.getElementById("inCiudad").value.trim();
+      perfil.web = document.getElementById("inWeb").value.trim();
+      perfil.bio = document.getElementById("inBio").value.trim();
+      const file = document.getElementById("inFoto").files[0];
+      const fin = () => {
+        localStorage.setItem("veneks_activo", JSON.stringify(perfil));
+        const cuentas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [];
+        const i = cuentas.findIndex(c => c.usuario === perfil.usuario);
+        if (i !== -1) { cuentas[i] = perfil; localStorage.setItem("veneks_cuentas", JSON.stringify(cuentas)); }
+        cargarPerfil(); document.getElementById("modalIg").style.display = "none";
+      };
+      if (file) { const r = new FileReader(); r.onload = e => { perfil.avatar = e.target.result; fin(); }; r.readAsDataURL(file); } else { fin(); }
+    }
+    cargarPerfil();
+    if (window.location.hash === "#ranking") mostrarSeccion("ranking");
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VENEK'S - Vínculos En Nuestra Era Konectada</title>
+  <link rel="stylesheet" href="portada.css">
+  
+</head>
+<body>
+  <main class="contenedor-portada">
+    <section class="columna-marca">
+      <h1 class="logo">VENEK'S</h1>
+      <p class="eslogan"><strong>¡Bienvenido a VENEK'S!</strong><br>El punto de encuentro digital donde tu voz tiene valor. Conecta con tu gente, arma tu perfil y comparte tu energía.</p>
+    </section>
+    <section class="columna-formulario">
+      <div class="tarjeta-login" id="cajaLogin">
+        <form onsubmit="iniciarSesion(event)">
+          <input type="email" id="loginEmail" placeholder="Correo electrónico real" required>
+          <input type="password" id="loginPass" placeholder="Contraseña" required>
+          <button type="submit" class="btn-entrar">Entrar al Spot</button>
+        </form>
+        <p id="msgLogin" style="color:#f3d06b; font-size:13px; margin-top:10px;"></p>
+        <hr>
+        <button type="button" class="btn-crear" onclick="alternarVista(true)">Crear cuenta nueva</button>
+      </div>
+      <div class="tarjeta-login" id="cajaRegistro" style="display:none;">
+        <h3 style="margin-top:0; color:#f3d06b;">Únete a VENEK'S</h3>
+        <form onsubmit="registrarUsuario(event)">
+          <input type="text" id="regNombre" placeholder="Nombre o Apodo" required>
+          <input type="text" id="regUser" placeholder="Usuario (ej. @venek01)" required>
+          <input type="email" id="regEmail" placeholder="Tu correo real (único)" required>
+          <input type="password" id="regPass" minlength="6" placeholder="Contraseña (mín. 6 caracteres)" required>
+          <button type="submit" class="btn-entrar">Activar mi perfil</button>
+        </form>
+        <p id="msgReg" style="color:#f3d06b; font-size:13px; margin-top:10px;"></p>
+        <hr>
+        <button type="button" class="btn-crear" onclick="alternarVista(false)">Ya tengo cuenta</button>
+      </div>
+    </section>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

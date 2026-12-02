@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VENEK'S - El Spot (Muro y Chat)</title>
+  <link rel="stylesheet" href="muro.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="marca">VENEK'S</a>
+    <div class="nav-derecha">
+      <a href="perfil.html" class="btn-oro" style="text-decoration:none;">👤 Perfil & Encuentros</a>
+      <a href="index.html" onclick="localStorage.removeItem('veneks_activo')" class="btn-oro" style="text-decoration:none;">Salir</a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="panel lateral">
+      <h3 style="margin-top:0; color:#b8860b;">Mi Perfil VENEK</h3>
+      <p style="font-size:14px;"><strong id="sideNombre">Creador</strong><br><span style="color:#8c7a5b;">Venezuela 🇻🇪 • Nivel Oro</span></p>
+      <hr style="border:0; border-top:1px solid #efe6c8;">
+      <ul style="list-style:none; padding:0; font-size:14px; line-height:2;">
+        <li>🎤 <strong>V</strong>oz Activa</li>
+        <li>🛹 <strong>E</strong>ncuentros</li>
+        <li>🇻🇪 <strong>N</strong>ación</li>
+        <li>⚡ <strong>E</strong>nergía</li>
+        <li>🌐 <strong>K</strong>onexión</li>
+      </ul>
+    </aside>
+    <main>
+      <div class="barra-acciones-top">
+        <button id="btnTabMuro" class="btn-accion-spot activo" onclick="cambiarModo('muro')">📰 Muro del Spot</button>
+        <button id="btnTabChat" class="btn-accion-spot" onclick="cambiarModo('chat')">💬 Chat de Mensajes</button>
+        <button class="btn-accion-spot" onclick="window.location.href='perfil.html#ranking'">🏆 Ranking Fotos</button>
+      </div>
+
+      <section id="seccionChat" class="panel-chat">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#b8860b; font-size:16px;">💬 Sala de Mensajes VENEK'S 🇻🇪</strong>
+          <select id="destinatarioChat" style="padding:5px 8px; border:1px solid #d4af37; border-radius:6px; background:#fffdf9; font-size:12px;">
+            <option value="Sala General 🇻🇪">Sala General 🇻🇪</option>
+            <option value="@valeskate_ccs">Valeria Skate (@valeskate_ccs)</option>
+            <option value="@diegobeats_ve">Diego Beats (@diegobeats_ve)</option>
+            <option value="@sofia_cojedes">Sofía Arte (@sofia_cojedes)</option>
+          </select>
+        </div>
+        <div id="listaMensajes" class="caja-mensajes"></div>
+        <div class="form-comentario">
+          <input type="text" id="inputChat" class="input-comentario" placeholder="Escribe un mensaje a la comunidad o a un pana..." onkeypress="if(event.key==='Enter') enviarMensaje()">
+          <button class="btn-publicar" style="float:none; margin:0; padding:8px 16px;" onclick="enviarMensaje()">Enviar</button>
+        </div>
+      </section>
+
+      <section id="seccionMuro">
+        <div class="caja-publicar">
+          <textarea id="nuevoTexto" rows="2" maxlength="120" oninput="actualizarContador()" placeholder="Escribe una frase corta (máx. 120 caracteres) y suma emojis..."></textarea>
+          <div class="barra-emojis">
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('🔥')">🔥</button>
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('🛹')">🛹</button>
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('🇻🇪')">🇻🇪</button>
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('✨')">✨</button>
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('📸')">📸</button>
+            <button type="button" class="btn-emoji" onclick="ponerEmoji('🙌')">🙌</button>
+            <span id="contadorChars" class="contador-chars">0 / 120</span>
+          </div>
+          <div id="cajaPrevia" class="previa-caja">
+            <button type="button" class="btn-quitar-foto" onclick="limpiarFoto()">✕</button>
+            <img id="imgPrevia" src="" alt="Vista previa">
+          </div>
+          <div class="barra-adjuntos">
+            <label class="label-foto">📷 Subir Foto <input type="file" id="inputFoto" accept="image/*" style="display:none;" onchange="mostrarPrevia(this)"></label>
+            <input type="url" id="inputEnlace" class="input-url" placeholder="🔗 Agrega un enlace (opcional)">
+            <button class="btn-publicar" style="float:none; margin:0;" onclick="publicarAhora()">Publicar</button>
+          </div>
+        </div>
+        <div id="muro"></div>
+      </section>
+    </main>
+    <aside class="panel lateral">
+      <h4 style="margin-top:0; color:#b8860b;">🟢 Panas en Línea</h4>
+      <ul style="list-style:none; padding:0; font-size:13px; line-height:2.1; color:#4a4238;">
+        <li>🟢 Valeria Skate <a href="#" onclick="abrirChatCon('@valeskate_ccs')" style="color:#b8860b;text-decoration:none;font-weight:bold;">[Chat]</a></li>
+        <li>🟢 Diego Beats <a href="#" onclick="abrirChatCon('@diegobeats_ve')" style="color:#b8860b;text-decoration:none;font-weight:bold;">[Chat]</a></li>
+        <li>🟢 Sofía Arte <a href="#" onclick="abrirChatCon('@sofia_cojedes')" style="color:#b8860b;text-decoration:none;font-weight:bold;">[Chat]</a></li>
+      </ul>
+      <hr style="border:0; border-top:1px solid #efe6c8;">
+      <h4 style="margin-top:0; color:#b8860b;">🏆 Ranking Semanal</h4>
+      <p style="font-size:13px; color:#5c5243;">Sube fotos al muro para escalar posiciones cada semana.<br><br><a href="perfil.html#ranking" class="btn-oro" style="display:inline-block;text-decoration:none;">Ver Top Fotos 🏆</a></p>
+    </aside>
+  </div>
+  <script src="publicaciones.js"></script>
+  <script>
+    let perfil = JSON.parse(localStorage.getItem("veneks_activo")) || { nombre: "Miembro VENEK", usuario: "@venek" };
+    document.getElementById("sideNombre").innerText = perfil.nombre;
+    let posts = (JSON.parse(localStorage.getItem("veneks_posts")) || []).filter(p => !p.fijado);
+    let mensajes = JSON.parse(localStorage.getItem("veneks_chat")) || [
+      { de: "Valeria Skate", para: "Sala General 🇻🇪", texto: "¡Activos en el spot hoy! ¿Quién sube fotos? 🛹🔥", hora: "Hoy" }
+    ];
+    let fotoActualData = "";
+
+    function cambiarModo(modo) {
+      document.getElementById("seccionMuro").style.display = modo === "muro" ? "block" : "none";
+      document.getElementById("seccionChat").style.display = modo === "chat" ? "block" : "none";
+      document.getElementById("btnTabMuro").className = modo === "muro" ? "btn-accion-spot activo" : "btn-accion-spot";
+      document.getElementById("btnTabChat").className = modo === "chat" ? "btn-accion-spot activo" : "btn-accion-spot";
+      if (modo === "chat") renderizarChat();
+    }
+    function abrirChatCon(user) {
+      cambiarModo("chat");
+      document.getElementById("destinatarioChat").value = user;
+    }
+    function renderizarChat() {
+      const caja = document.getElementById("listaMensajes");
+      caja.innerHTML = mensajes.map(m => {
+        const esMio = m.de === perfil.nombre;
+        return `<div class="burbuja-chat ${esMio ? 'burbuja-mia' : ''}"><div style="font-size:11px;color:#9c7514;font-weight:bold;">${m.de} ➔ ${m.para} • ${m.hora}</div><div>${m.texto}</div></div>`;
+      }).join("");
+      caja.scrollTop = caja.scrollHeight;
+    }
+    function enviarMensaje() {
+      const inp = document.getElementById("inputChat");
+      if (!inp.value.trim()) return;
+      const dest = document.getElementById("destinatarioChat").value;
+      const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      mensajes.push({ de: perfil.nombre, para: dest, texto: inp.value.trim(), hora });
+      localStorage.setItem("veneks_chat", JSON.stringify(mensajes));
+      inp.value = "";
+      renderizarChat();
+    }
+    function actualizarContador() { document.getElementById("contadorChars").innerText = document.getElementById("nuevoTexto").value.length + " / 120"; }
+    function ponerEmoji(em) { const box = document.getElementById("nuevoTexto"); if (box.value.length + em.length <= 120) { box.value += em; actualizarContador(); box.focus(); } }
+    function mostrarPrevia(input) {
+      const file = input.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = e => { fotoActualData = e.target.result; document.getElementById("imgPrevia").src = fotoActualData; document.getElementById("cajaPrevia").style.display = "block"; };
+      r.readAsDataURL(file);
+    }
+    function limpiarFoto() { fotoActualData = ""; document.getElementById("inputFoto").value = ""; document.getElementById("cajaPrevia").style.display = "none"; }
+    function guardar() { localStorage.setItem("veneks_posts", JSON.stringify(posts)); }
+    function renderizar() {
+      const muro = document.getElementById("muro");
+      muro.innerHTML = posts.length ? "" : "<div class='tarjeta' style='text-align:center;color:#8c7a5b;'>Aún no hay publicaciones en el muro. ¡Sube tu primera foto con frase arriba! 🛹</div>";
+      posts.forEach((p, idx) => {
+        const imgHTML = p.imagen ? `<img src="${p.imagen}" class="foto-post">` : "";
+        const linkHTML = p.enlace ? `<a href="${p.enlace}" target="_blank" class="tarjeta-enlace">🔗 ${p.enlace}</a>` : "";
+        const comsHTML = (p.comentarios || []).map(c => `<div class="item-comentario"><strong>${c.autor}:</strong> ${c.texto}</div>`).join("");
+        muro.innerHTML += `<article class="tarjeta"><div class="cabecera"><strong>${p.autor}</strong><span>${p.fecha}</span></div><div class="texto">${p.texto}</div>${imgHTML}${linkHTML}<div class="acciones"><button class="btn-oro" onclick="apoyar(${idx})">✨ Apoyar (${p.likes})</button><span style="font-size:13px; color:#8c7a5b; align-self:center;">💬 ${(p.comentarios || []).length} comentarios</span></div><div class="zona-comentarios"><div class="lista-comentarios">${comsHTML}</div><div class="form-comentario"><input type="text" id="com-${idx}" class="input-comentario" placeholder="Escribe un comentario..." onkeypress="if(event.key==='Enter') comentar(${idx})"><button class="btn-oro" onclick="comentar(${idx})">Enviar</button></div></div></article>`;
+      });
+    }
+    function apoyar(i) { posts[i].likes++; guardar(); renderizar(); }
+    function comentar(i) {
+      const inp = document.getElementById("com-" + i); if (!inp.value.trim()) return;
+      posts[i].comentarios = posts[i].comentarios || [];
+      posts[i].comentarios.push({ autor: perfil.nombre, texto: inp.value.trim() });
+      guardar(); renderizar();
+    }
+    function publicarAhora() {
+      const txt = document.getElementById("nuevoTexto").value.trim().slice(0, 120);
+      const url = document.getElementById("inputEnlace").value.trim();
+      if (!txt && !url && !fotoActualData) return;
+      posts.unshift({ id: Date.now(), autor: `${perfil.nombre} (${perfil.usuario}) 🛹`, fecha: "Justo ahora", texto: txt, imagen: fotoActualData, enlace: url, likes: 1, comentarios: [] });
+      document.getElementById("nuevoTexto").value = ""; document.getElementById("inputEnlace").value = "";
+      actualizarContador(); limpiarFoto(); guardar(); renderizar();
+    }
+    renderizar();
+  </script>
+</body>
+</html>
