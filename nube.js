@@ -8,12 +8,56 @@ let posts = [];
 let mensajes = [];
 let fotoActualData = "";
 
+let ultimoIdVisto = parseInt(localStorage.getItem("veneks_ultimo_msg")) || 0;
+let sinLeer = 0;
+
+function sonarAviso() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine"; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function actualizarBadgeChat() {
+  const b = document.getElementById("badgeChat");
+  if (!b) return;
+  if (sinLeer > 0) { b.style.display = "inline-block"; b.innerText = sinLeer; }
+  else { b.style.display = "none"; }
+}
+
+
 async function cargarNube() {
   try {
     const rP = await fetch(API_DB + "/posts?select=*&order=id.desc", { headers: HEADERS_DB });
     if (rP.ok) { posts = await rP.json(); renderizar(); }
-    const rM = await fetch(API_DB + "/mensajes?select=*&order=id.asc&limit=60", { headers: HEADERS_DB });
-    if (rM.ok) { mensajes = await rM.json(); if (document.getElementById("seccionChat").style.display === "block") renderizarChat(); }
+    const rM = await fetch(API_DB + "/mensajes?select=*&order=id.asc&limit=100", { headers: HEADERS_DB });
+    if (rM.ok) {
+      mensajes = await rM.json();
+      const relevantes = mensajes.filter(m => m.para === "Sala General 🇻🇪" || m.para === perfil.usuario || m.de === perfil.nombre);
+      const maxId = relevantes.length ? relevantes[relevantes.length - 1].id : 0;
+      const enChat = document.getElementById("seccionChat").style.display === "block";
+      if (enChat) {
+        sinLeer = 0;
+        if (maxId > ultimoIdVisto) { ultimoIdVisto = maxId; localStorage.setItem("veneks_ultimo_msg", ultimoIdVisto); }
+        actualizarBadgeChat();
+        renderizarChat();
+      } else if (maxId > ultimoIdVisto) {
+        const nuevos = relevantes.filter(m => m.id > ultimoIdVisto && m.de !== perfil.nombre);
+        if (nuevos.length > 0) {
+          sinLeer += nuevos.length;
+          ultimoIdVisto = maxId;
+          localStorage.setItem("veneks_ultimo_msg", ultimoIdVisto);
+          actualizarBadgeChat();
+          sonarAviso();
+        }
+      }
+    }
   } catch (e) {}
 }
 
@@ -22,17 +66,21 @@ function cambiarModo(modo) {
   document.getElementById("seccionChat").style.display = modo === "chat" ? "block" : "none";
   document.getElementById("btnTabMuro").className = modo === "muro" ? "btn-accion-spot activo" : "btn-accion-spot";
   document.getElementById("btnTabChat").className = modo === "chat" ? "btn-accion-spot activo" : "btn-accion-spot";
-  if (modo === "chat") renderizarChat();
+  if (modo === "chat") { sinLeer = 0; actualizarBadgeChat(); renderizarChat(); }
 }
 
 function abrirChatCon(user) { cambiarModo("chat"); document.getElementById("destinatarioChat").value = user; }
 
 function renderizarChat() {
   const caja = document.getElementById("listaMensajes");
-  caja.innerHTML = mensajes.length ? mensajes.map(m => {
+  const dest = document.getElementById("destinatarioChat")?.value || "Sala General 🇻🇪";
+  const filtrados = dest === "Sala General 🇻🇪"
+    ? mensajes.filter(m => m.para === "Sala General 🇻🇪")
+    : mensajes.filter(m => (m.de === perfil.nombre && m.para === dest) || (m.para === perfil.usuario && m.de.includes(dest.replace("@",""))) || (m.para === perfil.usuario && (todosLosPanas.find(u => u.usuario === dest)?.nombre === m.de)));
+  caja.innerHTML = filtrados.length ? filtrados.map(m => {
     const esMio = m.de === perfil.nombre;
-    return `<div class="burbuja-chat ${esMio ? 'burbuja-mia' : ''}"><div style="font-size:11px;color:#f3d06b;font-weight:bold;">${m.de} ➔ ${m.para} • ${m.hora}</div><div>${m.texto}</div></div>`;
-  }).join("") : "<div style='color:#aaa;font-size:13px;'>Aún no hay mensajes. ¡Escribe el primero!</div>";
+    return `<div class="burbuja-chat ${esMio ? 'burbuja-mia' : ''}"><div style="font-size:11px;color:#f3d06b;font-weight:bold;">${m.de} • ${m.hora}</div><div>${m.texto}</div></div>`;
+  }).join("") : `<div style='color:#aaa;font-size:13px;'>Sin mensajes aún en ${dest}. ¡Inicia la conversación!</div>`;
   caja.scrollTop = caja.scrollHeight;
 }
 async function enviarMensaje() {

@@ -31,14 +31,14 @@
     <main>
       <div class="barra-acciones-top">
         <button id="btnTabMuro" class="btn-accion-spot activo" onclick="cambiarModo('muro')">📰 Muro del Spot</button>
-        <button id="btnTabChat" class="btn-accion-spot" onclick="cambiarModo('chat')">💬 Chat de Mensajes</button>
+        <button id="btnTabChat" class="btn-accion-spot" onclick="cambiarModo('chat')">💬 Chat de Mensajes <span id="badgeChat" class="badge-notif">0</span></button>
         <button class="btn-accion-spot" onclick="window.location.href='perfil.html#ranking'">🏆 Ranking Fotos</button>
       </div>
 
       <section id="seccionChat" class="panel-chat">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="color:#b8860b; font-size:16px;">💬 Sala de Mensajes VENEK'S 🇻🇪</strong>
-          <select id="destinatarioChat" style="padding:5px 8px; border:1px solid #d4af37; border-radius:6px; background:#111; color:#fff; font-size:12px;"><option value="Sala General 🇻🇪">Sala General 🇻🇪</option></select>
+          <select id="destinatarioChat" onchange="renderizarChat()" style="padding:5px 8px; border:1px solid #d4af37; border-radius:6px; background:#111; color:#fff; font-size:12px;"><option value="Sala General 🇻🇪">Sala General 🇻🇪</option></select>
         </div>
         <input type="text" id="buscarUsuarioChat" class="buscador-chat" oninput="filtrarUsuariosChat()" placeholder="🔍 Buscar pana por nombre o @usuario...">
         <div id="listaMensajes" class="caja-mensajes"></div>

@@ -84,3 +84,19 @@ h3, h4 {
 .dot-offline { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #666; margin-right: 6px; }
 .buscador-chat { width: 100%; padding: 7px 10px; margin: 8px 0 4px 0; border: 1px solid #383020; border-radius: 8px; background: #111; color: #fff; font-size: 13px; box-sizing: border-box; outline: none; }
 .buscador-chat:focus { border-color: #d4af37; }
+.badge-notif {
+  display: none;
+  background: linear-gradient(135deg, #f3d06b, #d4af37);
+  color: #080808 !important;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 12px;
+  margin-left: 6px;
+  box-shadow: 0 0 10px rgba(243, 208, 107, 0.8);
+  animation: pulsoOro 1.4s infinite alternate;
+}
+@keyframes pulsoOro {
+  from { transform: scale(1); }
+  to { transform: scale(1.14); }
+}
