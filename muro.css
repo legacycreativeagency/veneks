@@ -80,3 +80,7 @@ h3, h4 {
   color: #f3d06b !important;
   letter-spacing: 0.8px;
 }
+.dot-online { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #00ff66; box-shadow: 0 0 8px #00ff66, 0 0 14px #00ff66; margin-right: 6px; }
+.dot-offline { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #666; margin-right: 6px; }
+.buscador-chat { width: 100%; padding: 7px 10px; margin: 8px 0 4px 0; border: 1px solid #383020; border-radius: 8px; background: #111; color: #fff; font-size: 13px; box-sizing: border-box; outline: none; }
+.buscador-chat:focus { border-color: #d4af37; }

@@ -40,6 +40,7 @@
           <strong style="color:#b8860b; font-size:16px;">💬 Sala de Mensajes VENEK'S 🇻🇪</strong>
           <select id="destinatarioChat" style="padding:5px 8px; border:1px solid #d4af37; border-radius:6px; background:#111; color:#fff; font-size:12px;"><option value="Sala General 🇻🇪">Sala General 🇻🇪</option></select>
         </div>
+        <input type="text" id="buscarUsuarioChat" class="buscador-chat" oninput="filtrarUsuariosChat()" placeholder="🔍 Buscar pana por nombre o @usuario...">
         <div id="listaMensajes" class="caja-mensajes"></div>
         <div class="form-comentario">
           <input type="text" id="inputChat" class="input-comentario" placeholder="Escribe un mensaje a la comunidad o a un pana..." onkeypress="if(event.key==='Enter') enviarMensaje()">
