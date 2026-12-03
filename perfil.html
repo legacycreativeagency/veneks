@@ -120,94 +120,125 @@ h2, h3 { color: #f3d06b !important; letter-spacing: 0.8px; }
     </div>
   </div>
   <script>
-    let perfil = JSON.parse(localStorage.getItem("veneks_activo")) || { nombre: "Miembro VENEK", usuario: "@venek", bio: "Rodando en el spot 🇻🇪🛹", ciudad: "Venezuela 🇻🇪", web: "", avatar: "" };
-    let posts = JSON.parse(localStorage.getItem("veneks_posts")) || [];
-    let seguidos = JSON.parse(localStorage.getItem("veneks_seguidos")) || [];
-    const miembrosBase = [
-      { nombre: "Valeria Skate", usuario: "@valeskate_ccs", ciudad: "Caracas 🛹", bio: "Rodando en los spots de la capital.", fotosSemanaBase: 4 },
-      { nombre: "Diego Beats", usuario: "@diegobeats_ve", ciudad: "Valencia 🎧", bio: "Productor musical y creador digital.", fotosSemanaBase: 3 },
-      { nombre: "Sofía Arte", usuario: "@sofia_cojedes", ciudad: "Tinaquillo 🎨", bio: "Fotografía urbana y cultura VENEK.", fotosSemanaBase: 2 }
-    ];
-    function inicioSemanaMs() {
-      const hoy = new Date();
-      const dia = hoy.getDay() === 0 ? 6 : hoy.getDay() - 1;
-      const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dia);
-      return lunes.getTime();
-    }
-    function cargarPerfil() {
-      document.getElementById("igUsuario").innerText = perfil.usuario;
-      document.getElementById("igNombre").innerText = perfil.nombre + (perfil.ciudad ? " • " + perfil.ciudad : "");
-      document.getElementById("igBio").innerText = perfil.bio || "";
-      document.getElementById("igWeb").innerText = perfil.web || "";
-      document.getElementById("igWeb").href = perfil.web || "#";
-      document.getElementById("statPanas").innerText = seguidos.length;
-      const av = document.getElementById("igAvatar");
-      av.innerHTML = perfil.avatar ? `<img src="${perfil.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : perfil.nombre.charAt(0).toUpperCase();
-      const misPosts = posts.filter(p => p.autor && p.autor.includes(perfil.usuario));
-      document.getElementById("statPosts").innerText = misPosts.length;
-      document.getElementById("statFotos").innerText = misPosts.filter(p => p.imagen).length;
-      const grid = document.getElementById("secPosts");
-      grid.innerHTML = misPosts.length ? misPosts.map(p => `<div class="celda-post">${p.imagen ? `<img src="${p.imagen}">` : ""}<div class="celda-texto">${p.texto || "Foto compartida"}<div style="margin-top:8px; color:#b8860b; font-weight:bold;">✨ ${p.likes} apoyos</div></div></div>`).join("") : "<p style='color:#8c7a5b;'>Aún no tienes publicaciones propias. ¡Sube fotos en el Muro para entrar al Ranking Semanal!</p>";
-    }
-    function mostrarSeccion(sec) {
-      ["Posts", "Encuentros", "Ranking"].forEach(s => {
-        document.getElementById("sec" + s).style.display = s.toLowerCase() === sec ? (s === "Ranking" ? "block" : "grid") : "none";
-        document.getElementById("tab" + s).className = s.toLowerCase() === sec ? "btn-dorado" : "btn-oro";
-      });
-      if (sec === "encuentros") pintarEncuentros();
-      if (sec === "ranking") pintarRanking();
-    }
-    function pintarEncuentros() {
-      const registradas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [];
-      const todos = [...registradas, ...miembrosBase].filter(u => u.usuario !== perfil.usuario);
-      document.getElementById("secEncuentros").innerHTML = todos.map(u => {
-        const esPana = seguidos.includes(u.usuario);
-        return `<div class="tarjeta-pana"><div style="width:60px;height:60px;border-radius:50%;border:2px solid #d4af37;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b;background:#fbf6e6;font-size:22px;">${u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : u.nombre.charAt(0).toUpperCase()}</div><strong>${u.nombre}</strong><div style="font-size:12px;color:#b8860b;">${u.usuario} • ${u.ciudad || "Venezuela"}</div><p style="font-size:13px;color:#5c5243;">${u.bio || "Miembro activo en VENEK'S"}</p><button class="${esPana ? 'btn-oro' : 'btn-dorado'}" onclick="togglePana('${u.usuario}')">${esPana ? '✅ Conectados' : '+ Conectar'}</button></div>`;
-      }).join("");
-    }
-    function pintarRanking() {
-      const inicioSem = inicioSemanaMs();
-      const registradas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [perfil];
-      const mapa = {};
-      [...registradas, ...miembrosBase].forEach(u => {
-        const fotosReales = posts.filter(p => p.imagen && p.autor && p.autor.includes(u.usuario) && (!p.id || p.id >= inicioSem)).length;
-        mapa[u.usuario] = { nombre: u.nombre, usuario: u.usuario, ciudad: u.ciudad || "Venezuela", fotos: fotosReales + (u.fotosSemanaBase || 0) };
-      });
-      const lista = Object.values(mapa).sort((a, b) => b.fotos - a.fotos);
-      const medallas = ["🥇 #1", "🥈 #2", "🥉 #3"];
-      let html = `<div style="background:#fffdf5;border:1px solid #d4af37;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;"><strong>🏆 Top Fotógrafos de la Semana en VENEK'S:</strong> Cada foto subida al muro suma +1 punto en la tabla global. El contador se reinicia automáticamente cada lunes.</div>`;
-      html += lista.map((item, i) => `<div class="fila-ranking ${i === 0 ? 'top-1' : ''}"><div><strong style="font-size:16px;color:#b8860b;margin-right:10px;">${medallas[i] || '#' + (i + 1)}</strong><strong>${item.nombre}</strong> <span style="font-size:12px;color:#8c7a5b;">(${item.usuario} • ${item.ciudad})</span></div><div class="badge-fotos">📸 ${item.fotos} fotos esta semana</div></div>`).join("");
-      document.getElementById("secRanking").innerHTML = html;
-    }
-    function togglePana(user) {
-      seguidos = seguidos.includes(user) ? seguidos.filter(x => x !== user) : [...seguidos, user];
-      localStorage.setItem("veneks_seguidos", JSON.stringify(seguidos));
-      cargarPerfil(); pintarEncuentros();
-    }
-    function abrirModal() {
-      document.getElementById("inNombre").value = perfil.nombre;
-      document.getElementById("inCiudad").value = perfil.ciudad || "";
-      document.getElementById("inWeb").value = perfil.web || "";
-      document.getElementById("inBio").value = perfil.bio || "";
-      document.getElementById("modalIg").style.display = "flex";
-    }
-    function guardarIg() {
-      perfil.nombre = document.getElementById("inNombre").value.trim() || perfil.nombre;
-      perfil.ciudad = document.getElementById("inCiudad").value.trim();
-      perfil.web = document.getElementById("inWeb").value.trim();
-      perfil.bio = document.getElementById("inBio").value.trim();
-      const file = document.getElementById("inFoto").files[0];
-      const fin = () => {
-        localStorage.setItem("veneks_activo", JSON.stringify(perfil));
-        const cuentas = JSON.parse(localStorage.getItem("veneks_cuentas")) || [];
-        const i = cuentas.findIndex(c => c.usuario === perfil.usuario);
-        if (i !== -1) { cuentas[i] = perfil; localStorage.setItem("veneks_cuentas", JSON.stringify(cuentas)); }
-        cargarPerfil(); document.getElementById("modalIg").style.display = "none";
+const API_DB = "https://dtokqkson" + "rmzzdhafuqf.supabase.co/rest/v1";
+const KEY_DB = "sb_publishable_DVDHb2-hEF94IW7hL-OtuQ_-KFYPR-Q";
+const HEADERS_DB = { "apikey": KEY_DB, "Authorization": "Bearer " + KEY_DB, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" };
+
+let perfil = JSON.parse(localStorage.getItem("veneks_activo")) || { nombre: "Miembro VENEK", usuario: "@venek", bio: "Rodando en el spot 🇻🇪", ciudad: "Venezuela 🇻🇪", web: "", avatar: "" };
+let seguidos = JSON.parse(localStorage.getItem("veneks_seguidos")) || [];
+let postsGlobales = [];
+let miembrosGlobales = [];
+
+function inicioSemanaMs() {
+  const hoy = new Date();
+  const dia = hoy.getDay() === 0 ? 6 : hoy.getDay() - 1;
+  return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dia).getTime();
+}
+
+async function sincronizarTodo() {
+  await fetch(API_DB + "/perfiles?on_conflict=usuario", {
+    method: "POST", headers: HEADERS_DB,
+    body: JSON.stringify({ usuario: perfil.usuario, nombre: perfil.nombre, ciudad: perfil.ciudad || "Venezuela 🇻🇪", web: perfil.web || "", bio: perfil.bio || "", avatar: perfil.avatar || "" })
+  });
+  const [rPosts, rPerf] = await Promise.all([
+    fetch(API_DB + "/posts?select=*&order=id.desc", { headers: HEADERS_DB }),
+    fetch(API_DB + "/perfiles?select=*&order=updated_at.desc", { headers: HEADERS_DB })
+  ]);
+  if (rPosts.ok) postsGlobales = await rPosts.json();
+  if (rPerf.ok) miembrosGlobales = await rPerf.json();
+  cargarPerfil();
+  if (document.getElementById("secEncuentros").style.display === "grid") pintarEncuentros();
+  if (document.getElementById("secRanking").style.display === "block") pintarRanking();
+}
+
+function cargarPerfil() {
+  document.getElementById("igUsuario").innerText = perfil.usuario;
+  document.getElementById("igNombre").innerText = perfil.nombre + (perfil.ciudad ? " • " + perfil.ciudad : "");
+  document.getElementById("igBio").innerText = perfil.bio || "";
+  document.getElementById("igWeb").innerText = perfil.web || "";
+  document.getElementById("igWeb").href = perfil.web || "#";
+  document.getElementById("statPanas").innerText = seguidos.length;
+  const av = document.getElementById("igAvatar");
+  av.innerHTML = perfil.avatar ? `<img src="${perfil.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : perfil.nombre.charAt(0).toUpperCase();
+  const misPosts = postsGlobales.filter(p => p.autor && p.autor.includes(perfil.usuario));
+  document.getElementById("statPosts").innerText = misPosts.length;
+  document.getElementById("statFotos").innerText = misPosts.filter(p => p.imagen).length;
+  const grid = document.getElementById("secPosts");
+  grid.innerHTML = misPosts.length ? misPosts.map(p => `<div class="celda-post">${p.imagen ? `<img src="${p.imagen}">` : ""}<div class="celda-texto">${p.texto || "Foto compartida"}<div style="margin-top:8px; color:#f3d06b; font-weight:bold;">✨ ${p.likes} apoyos</div></div></div>`).join("") : "<p>Aún no tienes publicaciones en la nube. ¡Sube una foto en el Muro para competir en el Ranking Semanal!</p>";
+}
+
+function mostrarSeccion(sec) {
+  ["Posts", "Encuentros", "Ranking"].forEach(s => {
+    document.getElementById("sec" + s).style.display = s.toLowerCase() === sec ? (s === "Ranking" ? "block" : "grid") : "none";
+    document.getElementById("tab" + s).className = s.toLowerCase() === sec ? "btn-dorado" : "btn-oro";
+  });
+  if (sec === "encuentros") pintarEncuentros();
+  if (sec === "ranking") pintarRanking();
+}
+
+function pintarEncuentros() {
+  const otros = miembrosGlobales.filter(u => u.usuario !== perfil.usuario);
+  document.getElementById("secEncuentros").innerHTML = otros.length ? otros.map(u => {
+    const esPana = seguidos.includes(u.usuario);
+    return `<div class="tarjeta-pana"><div style="width:64px;height:64px;border-radius:50%;border:2px solid #d4af37;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#f3d06b;background:#141414;font-size:22px;">${u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : u.nombre.charAt(0).toUpperCase()}</div><strong>${u.nombre}</strong><div style="font-size:12px;color:#f3d06b;">${u.usuario} • ${u.ciudad || "Venezuela"}</div><p style="font-size:13px;">${u.bio || "Miembro en VENEK'S"}</p><button class="${esPana ? "btn-oro" : "btn-dorado"}" onclick="togglePana('${u.usuario}')">${esPana ? "✅ Conectados" : "+ Conectar"}</button></div>`;
+  }).join("") : "<p>Aún no hay otros miembros registrados. ¡Invita a tus panas a crear su cuenta!</p>";
+}
+
+function pintarRanking() {
+  const inicioSem = inicioSemanaMs();
+  const lista = miembrosGlobales.map(u => {
+    const fotosSem = postsGlobales.filter(p => p.imagen && p.autor && p.autor.includes(u.usuario) && (!p.created_at || new Date(p.created_at).getTime() >= inicioSem)).length;
+    return { nombre: u.nombre, usuario: u.usuario, ciudad: u.ciudad || "Venezuela", fotos: fotosSem };
+  }).sort((a, b) => b.fotos - a.fotos);
+  const medallas = ["🥇 #1", "🥈 #2", "🥉 #3"];
+  let out = `<div style="background:#161616;border:1px solid #d4af37;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;"><strong>🏆 Ranking Semanal Global de Fotos:</strong> Cuenta en tiempo real las fotos subidas por cada miembro de VENEK'S durante la semana actual (se reinicia cada lunes).</div>`;
+  out += lista.map((item, i) => `<div class="fila-ranking ${i === 0 ? "top-1" : ""}"><div><strong style="font-size:16px;color:#f3d06b;margin-right:10px;">${medallas[i] || "#" + (i + 1)}</strong><strong>${item.nombre}</strong> <span style="font-size:12px;">(${item.usuario} • ${item.ciudad})</span></div><div class="badge-fotos">📸 ${item.fotos} fotos</div></div>`).join("");
+  document.getElementById("secRanking").innerHTML = out;
+}
+
+function togglePana(user) {
+  seguidos = seguidos.includes(user) ? seguidos.filter(x => x !== user) : [...seguidos, user];
+  localStorage.setItem("veneks_seguidos", JSON.stringify(seguidos));
+  cargarPerfil(); pintarEncuentros();
+}
+
+function abrirModal() {
+  document.getElementById("inNombre").value = perfil.nombre;
+  document.getElementById("inCiudad").value = perfil.ciudad || "";
+  document.getElementById("inWeb").value = perfil.web || "";
+  document.getElementById("inBio").value = perfil.bio || "";
+  document.getElementById("modalIg").style.display = "flex";
+}
+
+function guardarIg() {
+  perfil.nombre = document.getElementById("inNombre").value.trim() || perfil.nombre;
+  perfil.ciudad = document.getElementById("inCiudad").value.trim();
+  perfil.web = document.getElementById("inWeb").value.trim();
+  perfil.bio = document.getElementById("inBio").value.trim();
+  const file = document.getElementById("inFoto").files[0];
+  const fin = async () => {
+    localStorage.setItem("veneks_activo", JSON.stringify(perfil));
+    document.getElementById("modalIg").style.display = "none";
+    await sincronizarTodo();
+  };
+  if (file) {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = 220; c.height = 220;
+        c.getContext("2d").drawImage(img, 0, 0, 220, 220);
+        perfil.avatar = c.toDataURL("image/jpeg", 0.75);
+        fin();
       };
-      if (file) { const r = new FileReader(); r.onload = e => { perfil.avatar = e.target.result; fin(); }; r.readAsDataURL(file); } else { fin(); }
-    }
-    cargarPerfil();
-    if (window.location.hash === "#ranking") mostrarSeccion("ranking");
-  </script>
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  } else { fin(); }
+}
+
+sincronizarTodo();
+if (window.location.hash === "#ranking") mostrarSeccion("ranking");
+</script>
 </body>
 </html>

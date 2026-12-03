@@ -26,7 +26,7 @@ async function registrarUsuario(e) {
     return;
   }
   const uid = (data.user || data).id || Date.now();
-  localStorage.setItem("veneks_activo", JSON.stringify({ uid, nombre, usuario, email, bio: "Conectando en VENEK'S 🇻🇪", avatar: "" }));
+  const pObj = { uid, nombre, usuario, email, ciudad: "Venezuela 🇻🇪", web: "", bio: "Conectando en VENEK'S 🇻🇪", avatar: "" }; localStorage.setItem("veneks_activo", JSON.stringify(pObj)); await sincronizarPerfilGlobal(pObj);
   if (data.access_token) window.location.href = "muro.html";
   else msg.innerText = "✅ ¡Cuenta creada! Revisa tu correo para confirmar o desactiva 'Confirm email' en Supabase.";
 }
@@ -47,4 +47,14 @@ async function iniciarSesion(e) {
   const meta = (data.user && data.user.user_metadata) || {};
   localStorage.setItem("veneks_activo", JSON.stringify({ uid: data.user.id, nombre: meta.nombre || "Miembro VENEK", usuario: meta.usuario || "@venek", email, bio: "Conectando en VENEK'S 🇻🇪", avatar: "" }));
   window.location.href = "muro.html";
+}
+
+async function sincronizarPerfilGlobal(p) {
+  const dbUrl = "https://dtokqkson" + "rmzzdhafuqf.supabase.co/rest/v1/perfiles?on_conflict=usuario";
+  const key = "sb_publishable_DVDHb2-hEF94IW7hL-OtuQ_-KFYPR-Q";
+  await fetch(dbUrl, {
+    method: "POST",
+    headers: { "apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
+    body: JSON.stringify({ usuario: p.usuario, nombre: p.nombre, ciudad: p.ciudad || "Venezuela 🇻🇪", web: p.web || "", bio: p.bio || "Conectando en VENEK'S 🇻🇪", avatar: p.avatar || "" })
+  });
 }
