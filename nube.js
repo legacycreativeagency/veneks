@@ -110,3 +110,32 @@ async function publicarAhora() {
 
 cargarNube();
 setInterval(cargarNube, 5000);
+
+async function cargarPanasReales() {
+  try {
+    await fetch(API_DB + "/perfiles?on_conflict=usuario", {
+      method: "POST",
+      headers: { ...HEADERS_DB, "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify({ usuario: perfil.usuario, nombre: perfil.nombre, ciudad: perfil.ciudad || "Venezuela 🇻🇪", bio: perfil.bio || "En línea en VENEK'S", avatar: perfil.avatar || "" })
+    });
+    const res = await fetch(API_DB + "/perfiles?select=usuario,nombre&order=updated_at.desc", { headers: HEADERS_DB });
+    if (!res.ok) return;
+    const reales = (await res.json()).filter(u => u.usuario && u.usuario !== perfil.usuario);
+    const ul = document.getElementById("listaPanasReales");
+    const sel = document.getElementById("destinatarioChat");
+    if (ul) {
+      ul.innerHTML = reales.length
+        ? reales.map(u => `<li>🟢 ${u.nombre} <a href="#" onclick="abrirChatCon('${u.usuario}')" style="color:#f3d06b;text-decoration:none;font-weight:bold;">[Chat]</a></li>`).join("")
+        : "<li style='color:#aaa;'>Sin otros miembros aún. ¡Invita a tus panas!</li>";
+    }
+    if (sel) {
+      const actual = sel.value;
+      sel.innerHTML = `<option value="Sala General 🇻🇪">Sala General 🇻🇪</option>` +
+        reales.map(u => `<option value="${u.usuario}">${u.nombre} (${u.usuario})</option>`).join("");
+      if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
+    }
+  } catch (e) {}
+}
+
+cargarPanasReales();
+setInterval(cargarPanasReales, 10000);
