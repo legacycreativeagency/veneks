@@ -126,8 +126,17 @@ function renderizar() {
     const coms = Array.isArray(p.comentarios) ? p.comentarios : [];
     const comsHTML = coms.map(c => `<div class="item-comentario"><strong>${c.autor}:</strong> ${c.texto}</div>`).join("");
     const fecha = p.created_at ? new Date(p.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : "Reciente";
-    muro.innerHTML += `<article class="tarjeta"><div class="cabecera"><strong>${p.autor}</strong><span>${fecha}</span></div><div class="texto">${p.texto || ""}</div>${imgHTML}${linkHTML}<div class="acciones"><button class="btn-oro" onclick="apoyar(${p.id}, ${p.likes})">✨ Apoyar (${p.likes})</button><span style="font-size:13px; align-self:center;">💬 ${coms.length} comentarios</span></div><div class="zona-comentarios"><div class="lista-comentarios">${comsHTML}</div><div class="form-comentario"><input type="text" id="com-${p.id}" class="input-comentario" placeholder="Escribe un comentario..." onkeypress="if(event.key==='Enter') comentar(${p.id})"><button class="btn-oro" onclick="comentar(${p.id})">Enviar</button></div></div></article>`;
+    const esMio = p.autor && p.autor.includes(perfil.usuario);
+    const btnBorrar = esMio ? `<button class="btn-oro" style="margin-left:auto;border-color:#ff5555;color:#ff8888;padding:4px 10px;" onclick="borrarPost(${p.id})">🗑️ Borrar</button>` : "";
+    muro.innerHTML += `<article class="tarjeta"><div class="cabecera"><strong>${p.autor}</strong><span>${fecha}</span></div><div class="texto">${p.texto || ""}</div>${imgHTML}${linkHTML}<div class="acciones"><button class="btn-oro" onclick="apoyar(${p.id}, ${p.likes})">✨ Apoyar (${p.likes})</button><span style="font-size:13px; align-self:center;">💬 ${coms.length} comentarios</span>${btnBorrar}</div><div class="zona-comentarios"><div class="lista-comentarios">${comsHTML}</div><div class="form-comentario"><input type="text" id="com-${p.id}" class="input-comentario" placeholder="Escribe un comentario..." onkeypress="if(event.key==='Enter') comentar(${p.id})"><button class="btn-oro" onclick="comentar(${p.id})">Enviar</button></div></div></article>`;
   });
+}
+
+
+async function borrarPost(id) {
+  if (!confirm("¿Seguro que quieres eliminar esta publicación?")) return;
+  await fetch(API_DB + "/posts?id=eq." + id, { method: "DELETE", headers: HEADERS_DB });
+  cargarNube();
 }
 
 async function apoyar(id, actual) {
